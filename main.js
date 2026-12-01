@@ -1,4 +1,8 @@
-function iniciarSiteKIMYC() {
+/* =========================================
+   KIMYC — main.js
+   ========================================= */
+
+   function iniciarSiteKIMYC() {
     // 1. Barra de Progresso de Leitura no Topo
     const progressBar = document.getElementById("scroll-progress");
     window.addEventListener("scroll", () => {
@@ -26,8 +30,8 @@ function iniciarSiteKIMYC() {
     function typeEffect() {
       if (!typewriterEl) return;
       const currentWord = words[wordIndex];
-      typewriterEl.textContent = isDeleting 
-        ? currentWord.substring(0, charIndex - 1) 
+      typewriterEl.textContent = isDeleting
+        ? currentWord.substring(0, charIndex - 1)
         : currentWord.substring(0, charIndex + 1);
       charIndex += isDeleting ? -1 : 1;
       let speed = isDeleting ? 50 : 100;
@@ -64,12 +68,14 @@ function iniciarSiteKIMYC() {
       if (!modalOverlay) return;
       modalOverlay.classList.add("active");
       modalOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
     }
   
     function fecharModal() {
       if (!modalOverlay) return;
       modalOverlay.classList.remove("active");
       modalOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
     }
   
     triggersModal.forEach(el => {
@@ -105,9 +111,56 @@ function iniciarSiteKIMYC() {
     const btnMelhorarNota = document.getElementById("btn-melhorar-nota");
     const campoMensagemModal = document.getElementById("m-mensagem");
     const campoMensagemPagina = document.getElementById("mensagem");
+    const scoreRingFill = document.getElementById("score-ring-fill");
+    const scoreCircle = document.querySelector(".score-circle");
+  
+    const CIRCUNFERENCIA = 339.3; // 2 * π * raio (54)
+    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let animacaoNota = null;
   
     let pontuacaoAtual = 0;
     let statusAtual = "Invisível no Digital";
+  
+    // Animação do anel + contador da porcentagem
+    function animarNota(destino) {
+      if (scoreRingFill) {
+        scoreRingFill.style.strokeDashoffset = CIRCUNFERENCIA * (1 - destino / 100);
+      }
+  
+      if (!scoreValue) return;
+  
+      if (semMovimento) {
+        scoreValue.textContent = `${destino}%`;
+        scoreValue.dataset.valor = destino;
+        return;
+      }
+  
+      if (animacaoNota) cancelAnimationFrame(animacaoNota);
+  
+      const inicio = Number(scoreValue.dataset.valor || 0);
+      const duracao = 900;
+      const t0 = performance.now();
+  
+      function passo(agora) {
+        const p = Math.min((agora - t0) / duracao, 1);
+        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+        scoreValue.textContent = `${Math.round(inicio + (destino - inicio) * eased)}%`;
+  
+        if (p < 1) {
+          animacaoNota = requestAnimationFrame(passo);
+        } else {
+          scoreValue.dataset.valor = destino;
+          animacaoNota = null;
+        }
+      }
+      animacaoNota = requestAnimationFrame(passo);
+  
+      if (scoreCircle) {
+        scoreCircle.classList.remove("pulse");
+        void scoreCircle.offsetWidth;
+        scoreCircle.classList.add("pulse");
+      }
+    }
   
     function calcularNota() {
       let total = 0;
@@ -115,7 +168,7 @@ function iniciarSiteKIMYC() {
         if (item.checked) total += Number(item.value) || 0;
       });
       pontuacaoAtual = total;
-      if (scoreValue) scoreValue.textContent = `${total}%`;
+      animarNota(total);
   
       if (total === 0) {
         statusAtual = "Invisível no Digital";
@@ -159,13 +212,22 @@ function iniciarSiteKIMYC() {
     // 7. Estrelas de Avaliação na Aba de Feedback
     const stars = document.querySelectorAll("#star-rating .star");
     const fbNotaInput = document.getElementById("fb-nota");
+  
+    function marcarEstrelas(val) {
+      if (fbNotaInput) fbNotaInput.value = val;
+      stars.forEach(s => s.classList.toggle("active", Number(s.dataset.value) <= val));
+    }
+  
     stars.forEach(star => {
-      star.addEventListener("click", () => {
-        const val = Number(star.dataset.value);
-        if (fbNotaInput) fbNotaInput.value = val;
-        stars.forEach(s => s.classList.toggle("active", Number(s.dataset.value) <= val));
+      star.addEventListener("click", () => marcarEstrelas(Number(star.dataset.value)));
+      star.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          marcarEstrelas(Number(star.dataset.value));
+        }
       });
     });
+    marcarEstrelas(5);
   
     // 8. Máscara de Telefone e Envios para WhatsApp
     ["telefone", "m-telefone"].forEach(id => {
@@ -180,8 +242,8 @@ function iniciarSiteKIMYC() {
       }
     });
   
-    // TROQUE PELO SEU NÚMERO REAL COM 55 + DDD (Ex: 5551999999999)
-    const numeroWhatsApp = "5551999999999"; 
+    // Número oficial KIMYC (55 + DDD + Número)
+    const numeroWhatsApp = "5551986177561";
   
     function configurarEnvioContato(formId, nomeId, emailId, telId, msgId, feedbackId, fecharDepois) {
       const form = document.getElementById(formId);
@@ -195,8 +257,16 @@ function iniciarSiteKIMYC() {
         const tel = document.getElementById(telId).value.trim();
         const msg = document.getElementById(msgId).value.trim();
   
-        const textoWhats = `*Nova Solicitação - KIMYC*\n\n*Nome:* ${nome}\n*E-mail:* ${email}\n*WhatsApp:* ${tel}\n*Diagnóstico:* ${pontuacaoAtual}% (${statusAtual})\n\n*Mensagem:*\n${msg}`;
-        window.open(`https://wa.me{numeroWhatsApp}?text=${encodeURIComponent(textoWhats)}`, "_blank", "noopener,noreferrer");
+        const textoWhats = `*Nova Solicitação - KIMYC*
+
+*Nome:* ${nome}
+*E-mail:* ${email}
+*WhatsApp:* ${tel}
+*Diagnóstico:* ${pontuacaoAtual}% (${statusAtual})
+
+*Mensagem:*
+${msg}`;
+        window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(textoWhats)}`, "_blank", "noopener,noreferrer");
   
         if (feedback) {
           feedback.style.color = "#4CE619";
@@ -221,15 +291,53 @@ function iniciarSiteKIMYC() {
         const tipoFb = document.getElementById("fb-tipo").value;
         const comentarioFb = document.getElementById("fb-comentario").value.trim();
   
-        const textoWhatsFb = `*Novo Feedback - KIMYC* ⭐\n\n*Nome:* ${nomeFb}\n*Nota:* ${notaFb}/5 estrelas\n*Assunto:* ${tipoFb}\n*Comentário:* ${comentarioFb}`;
-        window.open(`https://wa.me{numeroWhatsApp}?text=${encodeURIComponent(textoWhatsFb)}`, "_blank", "noopener,noreferrer");
+        const textoWhatsFb = `*Novo Feedback - KIMYC* ⭐
+
+*Nome:* ${nomeFb}
+*Nota:* ${notaFb}/5 estrelas
+*Assunto:* ${tipoFb}
+*Comentário:* ${comentarioFb}`;
+        window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(textoWhatsFb)}`, "_blank", "noopener,noreferrer");
   
         if (feedbackAvaliacao) {
           feedbackAvaliacao.style.color = "#4CE619";
           feedbackAvaliacao.textContent = `✅ Muito obrigado pelo feedback, ${nomeFb}!`;
         }
         formFeedback.reset();
+        marcarEstrelas(5);
         setTimeout(fecharModal, 1400);
+      });
+    }
+  
+    // 9. Filtro de Projetos (mantido para quando houver mais de um projeto)
+    const projTabs = document.querySelectorAll(".proj-tab");
+    const projCards = document.querySelectorAll(".projeto-card");
+  
+    projTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        const filtro = tab.dataset.filtro;
+  
+        projTabs.forEach(t => {
+          const ativo = t === tab;
+          t.classList.toggle("active", ativo);
+          t.setAttribute("aria-selected", ativo ? "true" : "false");
+        });
+  
+        projCards.forEach(card => {
+          const mostrar = filtro === "todos" || card.dataset.categoria === filtro;
+          card.classList.toggle("escondido", !mostrar);
+        });
+      });
+    });
+  
+    // 10. Rodapé: ano automático + botão voltar ao topo
+    const anoAtual = document.getElementById("ano-atual");
+    if (anoAtual) anoAtual.textContent = new Date().getFullYear();
+  
+    const backToTop = document.getElementById("back-to-top");
+    if (backToTop) {
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
   }
@@ -239,4 +347,3 @@ function iniciarSiteKIMYC() {
   } else {
     iniciarSiteKIMYC();
   }
-  
