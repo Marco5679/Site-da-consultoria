@@ -340,6 +340,102 @@ ${msg}`;
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
+
+    // 11. Menu de acessibilidade
+    const accessibilityContainer = document.getElementById("accessibilityContainer");
+    const accessibilityButton = document.getElementById("accessibilityBtn");
+    const accessibilityPanel = document.getElementById("accessibilityPanel");
+    const increaseFontButton = document.getElementById("increaseFont");
+    const decreaseFontButton = document.getElementById("decreaseFont");
+    const fontSizeIndicator = document.getElementById("fontSizeIndicator");
+    const contrastButton = document.getElementById("contrastBtn");
+    const underlineButton = document.getElementById("underlineBtn");
+    const resetAccessibilityButton = document.getElementById("resetAccessibility");
+
+    if (
+      accessibilityContainer &&
+      accessibilityButton &&
+      accessibilityPanel &&
+      increaseFontButton &&
+      decreaseFontButton &&
+      fontSizeIndicator &&
+      contrastButton &&
+      underlineButton &&
+      resetAccessibilityButton
+    ) {
+      const minFontSize = 80;
+      const maxFontSize = 150;
+      let fontSize = 100;
+
+      function atualizarTamanhoFonte() {
+        document.documentElement.style.fontSize = `${fontSize}%`;
+        fontSizeIndicator.textContent = `${fontSize}%`;
+        increaseFontButton.disabled = fontSize >= maxFontSize;
+        decreaseFontButton.disabled = fontSize <= minFontSize;
+      }
+
+      function definirPainelAberto(aberto, devolverFoco) {
+        accessibilityPanel.hidden = !aberto;
+        accessibilityButton.setAttribute("aria-expanded", String(aberto));
+        accessibilityButton.setAttribute(
+          "aria-label",
+          aberto ? "Fechar opções de acessibilidade" : "Abrir opções de acessibilidade"
+        );
+
+        if (aberto) {
+          increaseFontButton.focus();
+        } else if (devolverFoco) {
+          accessibilityButton.focus();
+        }
+      }
+
+      accessibilityButton.addEventListener("click", () => {
+        definirPainelAberto(accessibilityPanel.hidden, false);
+      });
+
+      increaseFontButton.addEventListener("click", () => {
+        fontSize = Math.min(fontSize + 10, maxFontSize);
+        atualizarTamanhoFonte();
+      });
+
+      decreaseFontButton.addEventListener("click", () => {
+        fontSize = Math.max(fontSize - 10, minFontSize);
+        atualizarTamanhoFonte();
+      });
+
+      contrastButton.addEventListener("click", () => {
+        const ativo = document.body.classList.toggle("high-contrast");
+        contrastButton.setAttribute("aria-pressed", String(ativo));
+      });
+
+      underlineButton.addEventListener("click", () => {
+        const ativo = document.body.classList.toggle("underline-links");
+        underlineButton.setAttribute("aria-pressed", String(ativo));
+      });
+
+      resetAccessibilityButton.addEventListener("click", () => {
+        fontSize = 100;
+        document.documentElement.style.removeProperty("font-size");
+        document.body.classList.remove("high-contrast", "underline-links");
+        contrastButton.setAttribute("aria-pressed", "false");
+        underlineButton.setAttribute("aria-pressed", "false");
+        atualizarTamanhoFonte();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!accessibilityPanel.hidden && !accessibilityContainer.contains(event.target)) {
+          definirPainelAberto(false, false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !accessibilityPanel.hidden) {
+          definirPainelAberto(false, true);
+        }
+      });
+
+      atualizarTamanhoFonte();
+    }
   }
   
   if (document.readyState === "loading") {
