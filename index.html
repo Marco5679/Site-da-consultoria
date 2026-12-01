@@ -470,7 +470,62 @@
       </form>
     </div>
   </div>
+  <div class="accessibility-container" id="accessibilityContainer">
+    <div
+      id="accessibilityPanel"
+      class="accessibility-panel"
+      role="region"
+      aria-labelledby="accessibilityTitle"
+      hidden
+    >
+      <div class="accessibility-panel-header">
+        <div>
+          <h3 id="accessibilityTitle">Acessibilidade</h3>
+          <p>Personalize sua leitura no site.</p>
+        </div>
+        <span class="font-indicator" id="fontSizeIndicator">100%</span>
+      </div>
 
+      <div class="accessibility-options">
+        <button type="button" id="increaseFont" aria-label="Aumentar tamanho da fonte">
+          A+ Aumentar fonte
+        </button>
+
+        <button type="button" id="decreaseFont" aria-label="Diminuir tamanho da fonte">
+          A- Diminuir fonte
+        </button>
+
+        <button type="button" id="contrastBtn" aria-pressed="false">
+          ◐ Alto contraste
+        </button>
+
+        <button type="button" id="underlineBtn" aria-pressed="false">
+          U̲ Sublinhar links
+        </button>
+
+        <button type="button" id="resetAccessibility" class="btn-reset-acc">
+          ↺ Restaurar padrão
+        </button>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="accessibilityBtn"
+      class="accessibility-btn"
+      aria-label="Abrir opções de acessibilidade"
+      aria-expanded="false"
+      aria-controls="accessibilityPanel"
+      title="Opções de Acessibilidade"
+    >
+      <img
+        src="./icon_acessebilidade.png"
+        alt=""
+        class="accessibility-icon-img"
+      />
+    </button>
+  </div>
+  <!-- FIM DO PAINEL DE ACESSIBILIDADE -->
   <script src="./main.js" defer></script>
 </body>
 </html>
